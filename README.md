@@ -58,7 +58,7 @@ It chats, talks, reads photos and PDFs with page citations, and draws charts, al
 <!-- offlyne:apps:start -->
 | App | What it is | Highlights |
 | --- | --- | --- |
-| 🤖 [**Aithra**](https://github.com/MalicKAbdullah/aithra) | Offline AI assistant | Gemma 4 or your own GGUF on-device · voice · photos · documents with citations · charts |
+| 🤖 [**Aithra**](https://github.com/MalicKAbdullah/aithra) | Offline AI assistant | Gemma 4 or your own GGUF on-device · phone actions with your tap · default assistant · ask your folders · voice · charts |
 | 🔐 [**Vaultly**](https://github.com/MalicKAbdullah/vaultly) | Password manager | Biometric unlock · TOTP 2FA · Android Autofill · encrypted backups |
 | 🔒 [**OpenLock**](https://github.com/MalicKAbdullah/openlock) | App lock | Lock any app behind PIN or fingerprint · uninstall protection · focus schedules |
 | 📊 [**Budgetly**](https://github.com/MalicKAbdullah/budgetly) | Budget tracker | Captures bank alerts on-device · budgets · split and reimbursable expenses |
