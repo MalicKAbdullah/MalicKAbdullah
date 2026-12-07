@@ -22,11 +22,12 @@
 
 I design **production-grade AI systems** and **scalable backend infrastructure**, with a focus on healthcare automation and high-performance LLM workflows. Currently a Software Engineer at **DocNow EHR**, where I've shipped production AI workflows that cut manual overhead by ~60%.
 
-Away from the day job, I'm an **open-source advocate** with a conviction that software should respect the people who use it — no dark patterns, no silent data collection. That belief became **Secure Suite**: six privacy-first apps that keep every byte on the user's device.
+Away from the day job, I'm an **open-source advocate** with a conviction that software should respect the people who use it — no dark patterns, no silent data collection. That belief became **[Offlyne](https://offlyne-store.vercel.app)**: eight privacy-first Android apps that keep every byte on the user's device, led by **[Aithra](https://github.com/MalicKAbdullah/aithra)**, an AI assistant that runs fully offline.
 
 ## 🧠 What I work with
 
 ```text
+On-device AI          ·  Gemma 4 · llama.cpp · LiteRT-LM · on-device RAG and embeddings
 Generative AI & LLMs  ·  Python microservices for document intelligence & structured extraction
 Backend Architecture  ·  FastAPI · Django · Node.js (NestJS) · distributed system design
 Real-Time Systems     ·  WebSockets · SignalR · Socket.io
@@ -34,19 +35,39 @@ Computer Vision       ·  PyTorch · OpenCV · ResNet pipelines
 Privacy Engineering   ·  AES-256-GCM · Argon2id · offline-first, on-device encryption
 ```
 
-## 🔦 Featured — Secure Suite
+## 🔥 Featured: Aithra, a private AI assistant that runs offline on your phone
 
-> **Privacy is the product.** Six apps on one encrypted foundation. No servers, no accounts, no telemetry — data is encrypted on the device and never leaves it. All open source, MIT.
+<a href="https://github.com/MalicKAbdullah/aithra"><img src="https://offlyne-store.vercel.app/brand/icons/aithra-512.png" width="72" align="left" alt="Aithra"/></a>
 
+**[Aithra](https://github.com/MalicKAbdullah/aithra)** runs Gemma 4, or any GGUF model you bring, **directly on an Android phone**.
+It chats, talks, reads photos and PDFs with page citations, and draws charts, all in flight mode. Nothing you ask leaves the device.
+
+<br clear="left"/>
+
+- ⚡ **15 tok/s with the first word in 1.45 s** on a Pixel 8 GPU. It benchmarks the phone's CPU, GPU and NPU and picks the fastest.
+- 🧩 **Bring your own model**: import `.gguf` (llama.cpp) or `.litertlm` (LiteRT-LM), sized to your phone's free RAM.
+- 🔐 **AES-256-GCM everywhere**: chats, documents, memories and vectors, with no account, no cloud and no analytics.
+
+[![Download Aithra](https://img.shields.io/github/v/release/MalicKAbdullah/aithra?label=Download%20Aithra&style=for-the-badge&color=C2410C)](https://github.com/MalicKAbdullah/aithra/releases/latest)
+[![Offlyne store](https://img.shields.io/badge/Offlyne-store-FF9A5C?style=for-the-badge)](https://offlyne-store.vercel.app/aithra)
+
+## 📱 Offlyne: privacy-first apps that work without the internet
+
+> No servers, no accounts, no telemetry. Every app keeps its data encrypted on your phone, and all of them are open source. Browse and download them at **[offlyne-store.vercel.app](https://offlyne-store.vercel.app)**.
+
+<!-- offlyne:apps:start -->
 | App | What it is | Highlights |
 | --- | --- | --- |
+| 🤖 [**Aithra**](https://github.com/MalicKAbdullah/aithra) | Offline AI assistant | Gemma 4 or your own GGUF on-device · voice · photos · documents with citations · charts |
 | 🔐 [**Vaultly**](https://github.com/MalicKAbdullah/vaultly) | Password manager | Biometric unlock · TOTP 2FA · Android Autofill · encrypted backups |
-| 💊 [**DoseWise**](https://github.com/MalicKAbdullah/dosewise) | Medication tracker | Take/Skip from notifications · adherence analytics · family profiles |
-| 📄 [**Ledgerly**](https://github.com/MalicKAbdullah/ledgerly) | Freelance invoicing | Pro PDF invoices · payments & expenses · recurring & estimates |
-| 📊 [**Budgetly**](https://github.com/MalicKAbdullah/budgetly) | Personal budget tracker | Auto-captures bank alerts on-device · split/reimbursable expenses · budgets · app lock |
-| 📓 [**Reflect**](https://github.com/MalicKAbdullah/reflect) | Encrypted journal | PIN/biometric lock · full-text search · encrypted photos |
-| 🔒 [**OpenLock**](https://github.com/MalicKAbdullah/openlock) | App lock (Android) | Lock any app behind PIN/biometric · uninstall protection · focus schedules |
+| 🔒 [**OpenLock**](https://github.com/MalicKAbdullah/openlock) | App lock | Lock any app behind PIN or fingerprint · uninstall protection · focus schedules |
+| 📊 [**Budgetly**](https://github.com/MalicKAbdullah/budgetly) | Budget tracker | Captures bank alerts on-device · budgets · split and reimbursable expenses |
+| 🧱 [**Tessera**](https://github.com/MalicKAbdullah/tessera) | Home-screen widgets | Clock, calendar, battery, weather, countdown and note widgets · deeply customizable |
+| 📓 [**Reflect**](https://github.com/MalicKAbdullah/reflect) | Encrypted journal | PIN/biometric lock · full-text search · mood analytics · encrypted photos |
+| 📄 [**Ledgerly**](https://github.com/MalicKAbdullah/ledgerly) | Freelance invoicing | Pro PDF invoices · payments and expenses · recurring invoices and estimates |
+| 💊 [**DoseWise**](https://github.com/MalicKAbdullah/dosewise) | Medication tracker | Take/skip from notifications · refills · adherence heatmap · family profiles |
 | 🛡️ [**secure-suite-core**](https://github.com/MalicKAbdullah/secure-suite-core) | Shared foundation | AES-256-GCM · Argon2id · design system · fully tested |
+<!-- offlyne:apps:end -->
 
 ## 🛠️ Tech Stack
 
@@ -68,7 +89,7 @@ Privacy Engineering   ·  AES-256-GCM · Argon2id · offline-first, on-device en
 <div align="center">
 
 [![Follow](https://img.shields.io/github/followers/MalicKAbdullah?style=for-the-badge&logo=github&label=Follow&color=ff5c35&labelColor=0a0a0b)](https://github.com/MalicKAbdullah)
-[![Secure Suite](https://img.shields.io/badge/Secure_Suite-open_source-34d399?style=for-the-badge&labelColor=0a0a0b)](https://github.com/MalicKAbdullah?tab=repositories)
+[![Offlyne](https://img.shields.io/badge/Offlyne-store-34d399?style=for-the-badge&labelColor=0a0a0b)](https://offlyne-store.vercel.app)
 [![Portfolio](https://img.shields.io/badge/Live-Portfolio-818cf8?style=for-the-badge&logo=vercel&logoColor=white&labelColor=0a0a0b)](https://abdullah-malik.vercel.app)
 
 </div>
