@@ -44,7 +44,7 @@ It chats, talks, reads photos and PDFs with page citations, and draws charts, al
 
 <br clear="left"/>
 
-- ⚡ **15 tok/s with the first word in 1.45 s** on a Pixel 8 GPU. It benchmarks the phone's CPU, GPU and NPU and picks the fastest.
+- ⚡ **11 tok/s with the first word in 3 s** on a Pixel 8 GPU. It checks the phone's CPU, GPU and NPU for correct answers and picks the fastest correct one.
 - 🧩 **Bring your own model**: import `.gguf` (llama.cpp) or `.litertlm` (LiteRT-LM), sized to your phone's free RAM.
 - 🔐 **AES-256-GCM everywhere**: chats, documents, memories and vectors, with no account, no cloud and no analytics.
 
