@@ -1,4 +1,4 @@
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MalicKAbdullah/MalicKAbdullah/stats/header-dark.svg"><img src="https://raw.githubusercontent.com/MalicKAbdullah/MalicKAbdullah/stats/header-light.svg" width="840" alt="Abdullah Malik, AI engineer building scalable systems"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MalicKAbdullah/MalicKAbdullah/stats/header-dark.svg"><img src="https://raw.githubusercontent.com/MalicKAbdullah/MalicKAbdullah/stats/header-light.svg" width="840" alt="Abdullah Malik, AI engineer"></picture>
 
 ### In numbers
 
