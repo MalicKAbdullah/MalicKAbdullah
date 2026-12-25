@@ -1,7 +1,9 @@
 """Draws the charts on the profile page from GitHub's own data.
 
 Usage: GH_TOKEN=... python3 stats/draw.py OUT_DIR
-Writes <name>-light.svg and <name>-dark.svg for every picture.
+Writes <name>-light.svg and <name>-dark.svg for every picture, and adds
+today's star and download totals to OUT_DIR/history.json, which must be there
+already: a workflow can read only the totals, so a lost history is gone.
 """
 import base64
 import collections
@@ -14,6 +16,8 @@ import sys
 import urllib.request
 
 LOGIN = "MalicKAbdullah"
+NAMES = {"openlock": "OpenLock", "tessera": "Tessera", "vaultly": "Vaultly", "aithra": "Aithra",
+         "budgetly": "Budgetly", "reflect": "Reflect", "ledgerly": "Ledgerly", "dosewise": "DoseWise"}
 HERE = pathlib.Path(__file__).parent
 THEMES = {
     "light": dict(ink="#16181d", dim="#5b616e", line="#d5d9e0", soft="#e9ecf1", accent="#2563eb", paper="#ffffff"),
@@ -28,7 +32,7 @@ query($login: String!) {
     } }
     repositories(first: 100, ownerAffiliations: OWNER, privacy: PUBLIC, isFork: false) {
       nodes {
-        stargazers(first: 100) { totalCount pageInfo { hasNextPage } edges { starredAt } }
+        name stargazerCount
         releases(first: 100) { totalCount pageInfo { hasNextPage }
           nodes { publishedAt releaseAssets(first: 30) { pageInfo { hasNextPage } nodes { downloadCount } } } }
       }
@@ -63,18 +67,16 @@ def read(user):
     repos = user["repositories"]["nodes"]
     for repo in repos:
         # A second page would make every total below wrong.
-        assert not repo["stargazers"]["pageInfo"]["hasNextPage"], "page the stars"
         assert not repo["releases"]["pageInfo"]["hasNextPage"], "page the releases"
         for release in repo["releases"]["nodes"]:
             assert not release["releaseAssets"]["pageInfo"]["hasNextPage"], "page the release files"
     calendar = user["contributionsCollection"]["contributionCalendar"]
-    stars = sorted(edge["starredAt"][:10] for repo in repos for edge in repo["stargazers"]["edges"])
-    releases = [release for repo in repos for release in repo["releases"]["nodes"]]
+    stars = sum(repo["stargazerCount"] for repo in repos)
     downloads, count = collections.Counter(), collections.Counter()
-    for release in releases:
-        at = month(release["publishedAt"])
-        count[at] += 1
-        downloads[at] += sum(asset["downloadCount"] for asset in release["releaseAssets"]["nodes"])
+    for repo in repos:
+        for release in repo["releases"]["nodes"]:
+            count[month(release["publishedAt"])] += 1
+            downloads[repo["name"]] += sum(asset["downloadCount"] for asset in release["releaseAssets"]["nodes"])
     return dict(weeks=calendar["weeks"], contributions=calendar["totalContributions"],
                 stars=stars, releases=count, downloads=downloads)
 
@@ -88,9 +90,11 @@ def style(t):
 text{{font-family:B,system-ui,sans-serif;fill:{t['dim']};font-size:15px}}
 .h{{font-weight:700;fill:{t['ink']}}}
 .bar{{fill:{t['accent']};transform-box:fill-box;transform-origin:bottom;animation:up .9s cubic-bezier(.2,.8,.2,1) backwards}}
+.wide{{fill:{t['accent']};transform-box:fill-box;transform-origin:left;animation:out .9s cubic-bezier(.2,.8,.2,1) backwards}}
 .draw{{stroke-dasharray:1;animation:draw 1.6s ease-out backwards}}
 .late{{animation:show .5s ease-out 1.3s backwards}}
 @keyframes up{{from{{transform:scaleY(0)}}}}
+@keyframes out{{from{{transform:scaleX(0)}}}}
 @keyframes draw{{from{{stroke-dashoffset:1}}to{{stroke-dashoffset:0}}}}
 @keyframes show{{from{{opacity:0}}}}
 @media(prefers-reduced-motion:reduce){{*{{animation:none!important}}.move{{display:none}}}}
@@ -140,6 +144,21 @@ def month_bars(t, counts, number, title, label):
     return svg(t, W, H, label, body)
 
 
+def downloads(t, counts):
+    ranked = [(NAMES[name], total) for name, total in counts.most_common() if total]
+    rows = ranked[:3] + [(f"{len(ranked) - 3} more apps", sum(total for _, total in ranked[3:]))]
+    total, top = sum(counts.values()), rows[0][1]
+    body = heading(f"{total:,}", "app downloads")
+    x0, room = LEFT + 96, RIGHT - LEFT - 96 - 52
+    for i, (name, value) in enumerate(rows):
+        y = 116 + i * 30
+        width = value / top * room
+        body += (f'<text x="{LEFT}" y="{y + 14}">{name}</text>'
+                 f'<rect class="wide" style="animation-delay:{i * .08:.2f}s" x="{x0}" y="{y}" width="{width:.1f}" height="18" rx="{min(4, width / 2):.1f}"/>'
+                 f'<text class="h" x="{x0 + width + 8:.1f}" y="{y + 14}">{value:,}</text>')
+    return svg(t, W, H, f"{total:,} app downloads: " + ", ".join(f"{name} {value:,}" for name, value in rows), body)
+
+
 def contributions(t, data):
     weeks = [sum(day["contributionCount"] for day in week["contributionDays"]) for week in data["weeks"]]
     slot = (RIGHT - LEFT) / len(weeks)
@@ -162,26 +181,23 @@ def contributions(t, data):
     return svg(t, W, H, f"{data['contributions']} contributions in the last year, drawn week by week", body)
 
 
-def stars(t, data, today):
-    days = [dt.date.fromisoformat(day) for day in data["stars"]]
-    start = days[0].replace(day=1)
-    span = (today - start).days
+def stars(t, history, today):
+    """The total on each day it was recorded, held until the next one."""
+    points = [(dt.date.fromisoformat(day), total) for day, total in sorted(history.items())]
+    start, latest = points[0][0].replace(day=1), points[-1][1]
+    span, top = (today - start).days, max(total for _, total in points)
     at = lambda day: LEFT + (day - start).days / span * (RIGHT - LEFT - 8)
-    up = lambda n: BASE - n / len(days) * (BASE - TOP - 12)
-    line = f"M{at(days[0]):.1f} {BASE}"
-    for n, day in enumerate(days, 1):
-        line += f"H{at(day):.1f}V{up(n):.1f}"
-    line += f"H{at(today):.1f}"
-    end = (at(today), up(len(days)))
-    body = (heading(f"{len(days)}", "GitHub stars") + axis(t)
+    up = lambda total: BASE - total / top * (BASE - TOP - 12)
+    line = f"M{at(points[0][0]):.1f} {BASE}" + "".join(f"H{at(day):.1f}V{up(total):.1f}" for day, total in points) + f"H{at(today):.1f}"
+    body = (heading(f"{latest:,}", "GitHub stars") + axis(t)
             + f'<path class="late" d="{line}V{BASE}Z" fill="{t["accent"]}" opacity=".12"/>'
             + f'<path class="draw" pathLength="1" d="{line}" fill="none" stroke="{t["accent"]}" stroke-width="2.5" stroke-linejoin="round"/>'
-            + f'<circle class="late" cx="{end[0]:.1f}" cy="{end[1]:.1f}" r="5" fill="{t["accent"]}" stroke="{t["paper"]}" stroke-width="2"/>')
+            + f'<circle class="late" cx="{at(today):.1f}" cy="{up(latest):.1f}" r="5" fill="{t["accent"]}" stroke="{t["paper"]}" stroke-width="2"/>')
     first = start.year * 12 + start.month - 1
     for m in range(first, today.year * 12 + today.month):
         x = at(dt.date(m // 12, m % 12 + 1, 1))
         body += f'<text x="{x:.1f}" y="{BASE + 22}">{month_name(m)}</text>'
-    return svg(t, W, H, f"{len(days)} GitHub stars, rising since {start:%B %Y}", body)
+    return svg(t, W, H, f"{latest} GitHub stars, counted since {start:%B %Y}", body)
 
 
 def header(t):
@@ -196,9 +212,8 @@ def header(t):
 <circle cx="{cx}" cy="{cy}" r="4" fill="{t['ink']}"/>
 <circle class="move" r="8" fill="{t['accent']}" stroke="{t['paper']}" stroke-width="2"><animateMotion dur="5s" repeatCount="indefinite" calcMode="spline" keyPoints="0;1;1" keyTimes="0;.8;1" keySplines=".3 0 .2 1;0 0 1 1" path="{path}"/></circle>
 <text class="h" x="0" y="112" style="font-size:64px;letter-spacing:-2.4px">Abdullah Malik</text>
-<text x="2" y="152" style="font-size:23px">AI engineer building scalable systems</text>
-<text x="2" y="182" style="font-size:23px">MPhil in Artificial Intelligence</text>"""
-    return svg(t, 840, 240, "Abdullah Malik, AI engineer building scalable systems, doing an MPhil in Artificial Intelligence", body, frame=False)
+<text x="2" y="154" style="font-size:24px">AI engineer building scalable systems</text>"""
+    return svg(t, 840, 240, "Abdullah Malik, AI engineer building scalable systems", body, frame=False)
 
 
 def network(layers, x0, x1, cy, gap):
@@ -248,13 +263,16 @@ def neural(t):
 
 def main(out):
     data, today = read(fetch()), dt.datetime.now(dt.timezone.utc).date()
-    out.mkdir(parents=True, exist_ok=True)
     released, downloaded = sum(data["releases"].values()), sum(data["downloads"].values())
+    history = json.loads((out / "history.json").read_text())
+    history["stars"][today.isoformat()] = data["stars"]
+    history["downloads"][today.isoformat()] = dict(sorted(data["downloads"].items()))
+    (out / "history.json").write_text(json.dumps(history, indent=1) + "\n")
     for name, t in THEMES.items():
         pictures = {
             "header": header(t),
-            "downloads": month_bars(t, data["downloads"], f"{downloaded:,}", "app downloads, by release month", f"{downloaded:,} app downloads, by the month each version was released"),
-            "stars": stars(t, data, today),
+            "downloads": downloads(t, data["downloads"]),
+            "stars": stars(t, history["stars"], today),
             "contributions": contributions(t, data),
             "releases": month_bars(t, data["releases"], f"{released}", "versions released", f"{released} versions released, by month"),
             "on-device-models": on_device(t),
@@ -263,7 +281,7 @@ def main(out):
         }
         for picture, text in pictures.items():
             (out / f"{picture}-{name}.svg").write_text(text)
-    print(downloaded, len(data["stars"]), data["contributions"], released)
+    print(downloaded, data["stars"], data["contributions"], released)
 
 
 main(pathlib.Path(sys.argv[1]))

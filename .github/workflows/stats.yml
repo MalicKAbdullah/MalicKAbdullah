@@ -16,9 +16,13 @@ jobs:
       - name: Draw the charts
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 stats/draw.py out
+        run: |
+          git fetch -q origin stats
+          mkdir out
+          git show FETCH_HEAD:history.json > out/history.json
+          python3 stats/draw.py out
       # The pictures live on their own branch with a single commit, so daily
-      # updates leave no history here.
+      # updates leave no commits here. history.json carries the daily totals.
       - name: Publish the charts
         run: |
           cd out
