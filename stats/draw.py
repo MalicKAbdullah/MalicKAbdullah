@@ -28,7 +28,7 @@ query($login: String!) {
     } }
     repositories(first: 100, ownerAffiliations: OWNER, privacy: PUBLIC, isFork: false) {
       nodes {
-        stargazers(first: 100) { totalCount pageInfo { hasNextPage } edges { starredAt } }
+        name stargazerCount
         releases(first: 100) { totalCount pageInfo { hasNextPage }
           nodes { publishedAt releaseAssets(first: 30) { pageInfo { hasNextPage } nodes { downloadCount } } } }
       }
@@ -38,14 +38,27 @@ query($login: String!) {
 """
 
 
-def fetch():
+def call(path, body=None, accept="application/vnd.github+json"):
     request = urllib.request.Request(
-        "https://api.github.com/graphql",
-        json.dumps({"query": QUERY, "variables": {"login": LOGIN}}).encode(),
-        {"Authorization": "bearer " + os.environ["GH_TOKEN"], "User-Agent": "profile-stats"},
+        "https://api.github.com/" + path,
+        body and json.dumps(body).encode(),
+        {"Authorization": "bearer " + os.environ["GH_TOKEN"], "User-Agent": "profile-stats", "Accept": accept},
     )
     with urllib.request.urlopen(request, timeout=60) as response:
-        body = json.load(response)
+        return json.load(response)
+
+
+def star_dates(repo):
+    """REST, because a workflow's token may not read stargazers over GraphQL."""
+    dates = []
+    for page in range(1, math.ceil(repo["stargazerCount"] / 100) + 1):
+        stars = call(f"repos/{LOGIN}/{repo['name']}/stargazers?per_page=100&page={page}", accept="application/vnd.github.star+json")
+        dates += [star["starred_at"][:10] for star in stars]
+    return dates
+
+
+def fetch():
+    body = call("graphql", {"query": QUERY, "variables": {"login": LOGIN}})
     if "errors" in body:
         sys.exit(json.dumps(body["errors"]))
     return body["data"]["user"]
@@ -63,12 +76,11 @@ def read(user):
     repos = user["repositories"]["nodes"]
     for repo in repos:
         # A second page would make every total below wrong.
-        assert not repo["stargazers"]["pageInfo"]["hasNextPage"], "page the stars"
         assert not repo["releases"]["pageInfo"]["hasNextPage"], "page the releases"
         for release in repo["releases"]["nodes"]:
             assert not release["releaseAssets"]["pageInfo"]["hasNextPage"], "page the release files"
     calendar = user["contributionsCollection"]["contributionCalendar"]
-    stars = sorted(edge["starredAt"][:10] for repo in repos for edge in repo["stargazers"]["edges"])
+    stars = sorted(day for repo in repos for day in star_dates(repo))
     releases = [release for repo in repos for release in repo["releases"]["nodes"]]
     downloads, count = collections.Counter(), collections.Counter()
     for release in releases:
