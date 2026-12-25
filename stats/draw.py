@@ -212,8 +212,8 @@ def header(t):
 <circle cx="{cx}" cy="{cy}" r="4" fill="{t['ink']}"/>
 <circle class="move" r="8" fill="{t['accent']}" stroke="{t['paper']}" stroke-width="2"><animateMotion dur="5s" repeatCount="indefinite" calcMode="spline" keyPoints="0;1;1" keyTimes="0;.8;1" keySplines=".3 0 .2 1;0 0 1 1" path="{path}"/></circle>
 <text class="h" x="0" y="112" style="font-size:64px;letter-spacing:-2.4px">Abdullah Malik</text>
-<text x="3" y="156" style="font-size:28px">AI engineer</text>"""
-    return svg(t, 840, 240, "Abdullah Malik, AI engineer", body, frame=False)
+<text x="3" y="156" style="font-size:23px">Studying AI, building things people use</text>"""
+    return svg(t, 840, 240, "Abdullah Malik, Studying AI, building things people use", body, frame=False)
 
 
 def network(layers, x0, x1, cy, gap):
